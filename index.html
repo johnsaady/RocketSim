@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rocket Mission Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Rocket Mission Simulator</h1>
+    <span class="sub">AST120 · Newton's laws, gravity, the rocket equation and Hohmann transfers, across the whole Solar System</span>
+  </header>
+
+  <main>
+    <section id="viewWrap">
+      <canvas id="view"></canvas>
+      <div id="hud"></div>
+      <div id="banner" hidden></div>
+      <button id="drawerBtn" aria-controls="panel" aria-expanded="false" title="Show panel (P)">☰ Mission</button>
+      <div id="toolbar">
+        <div class="group">
+          <button id="pauseBtn" class="sym" title="Pause (Space)" aria-label="Pause"></button>
+          <button id="autoBtn" class="on" title="Pick the speed automatically">Auto</button>
+          <button id="slowBtn" title="Slower">−</button>
+          <span id="warpLbl">1,000×</span>
+          <button id="fastBtn" title="Faster">+</button>
+          <button id="skipBtn" title="Fast-forward to the next event">Next event »</button>
+        </div>
+        <div class="group">
+          <select id="viewSel" title="Camera">
+            <option value="auto">Auto view</option>
+            <option value="follow">Follow rocket</option>
+            <option value="rocket">Rocket close-up</option>
+            <option value="local">Nearby body</option>
+            <option value="system">Solar System</option>
+            <option value="free">Free cam</option>
+          </select>
+          <button id="zoomIn">＋</button>
+          <button id="zoomOut">－</button>
+          <button id="rotL" title="Rotate left (Q)" hidden>↺</button>
+          <button id="rotR" title="Rotate right (E)" hidden>↻</button>
+        </div>
+        <div class="group timeline">
+          <button id="rewindBtn" title="Hold to rewind">« Rewind</button>
+          <input id="timeline" type="range" min="0" max="0" value="0" step="1" title="Drag to jump back in time" aria-label="Mission timeline">
+        </div>
+      </div>
+    </section>
+
+    <div id="scrim"></div>
+    <aside id="panel">
+      <div id="drawerHead"><b>Rocket Mission Simulator</b><button id="drawerClose" aria-label="Hide panel" title="Hide panel (P)"><span class="x">×</span><span class="lbl">Hide panel ›</span></button></div>
+      <details open>
+        <summary>Mission</summary>
+        <div class="grid2">
+          <label>Destination
+            <select id="target">
+              <option value="-1">Earth orbit only</option>
+              <option value="9" selected>The Moon</option>
+              <option value="1">Mercury</option>
+              <option value="2">Venus</option>
+              <option value="4">Mars</option>
+              <option value="5">Jupiter</option>
+              <option value="6">Saturn</option>
+              <option value="7">Uranus</option>
+              <option value="8">Neptune</option>
+            </select>
+          </label>
+          <label>Rocket
+            <select id="preset">
+              <option value="small">Small launcher</option>
+              <option value="moon" selected>Moon rocket</option>
+              <option value="heavy">Heavy (inner planets, Jupiter)</option>
+              <option value="super">Super heavy (outer planets)</option>
+              <option value="ssto">Single stage (no staging)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+        </div>
+        <div id="verdict" class="verdict"></div>
+        <div class="row">
+          <button id="launchBtn" class="big go">Launch</button>
+          <button id="resetBtn" class="big">Reset</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Build the rocket</summary>
+        <div class="pick"><div class="lbl">Number of stages</div><div class="chips" data-key="stages"></div></div>
+        <div class="pick"><div class="lbl">Booster (stage 1)</div><div class="chips" data-key="booster"></div></div>
+        <div class="pick"><div class="lbl">Stage 2</div><div class="chips" data-key="s2"></div></div>
+        <div class="pick"><div class="lbl">Stage 3</div><div class="chips" data-key="s3"></div></div>
+        <div class="pick"><div class="lbl">Top stage engine</div><div class="chips" data-key="engine"></div></div>
+        <div class="pick"><div class="lbl">Payload</div><div class="chips" data-key="payload"></div></div>
+        <canvas id="rocketPreview" aria-label="Picture of the rocket you built"></canvas>
+        <div id="build" class="note"></div>
+        <details class="adv">
+          <summary>Advanced: exact numbers</summary>
+          <div class="grid3">
+            <label>Payload (kg)<input id="payload" type="number" step="100" min="0"></label>
+            <label>Diameter (m)<input id="diameter" type="number" step="0.1" min="0.3"></label>
+            <label>Parking orbit (km)<input id="parkAlt" type="number" step="10" min="150" max="1000" title="150 to 1,000 km. To go higher, use a Hohmann transfer once you're in orbit."></label>
+          </div>
+          <table id="stageTbl">
+            <thead><tr><th>Stage</th><th>Empty (kg)</th><th>Fuel (kg)</th><th>Thrust (kN)</th><th>Isp (s)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </details>
+
+      <details open>
+        <summary>In-flight controls</summary>
+        <h3>Change altitude (Hohmann transfer)</h3>
+        <div class="chips" data-key="hoh"></div>
+        <div class="row"><button id="hohBtn" class="big">Transfer</button></div>
+        <div id="hohInfo" class="note"></div>
+        <h3>Manual burns (hold)</h3>
+        <div class="row">
+          <button id="proBtn" class="hold">▲ Prograde</button>
+          <button id="retroBtn" class="hold">▼ Retrograde</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Flight data</summary>
+        <table id="stats"></table>
+      </details>
+
+      <details open>
+        <summary>Equations, live</summary>
+        <div id="eqs"></div>
+      </details>
+
+      <details open>
+        <summary>Mission log</summary>
+        <ol id="log"></ol>
+      </details>
+    </aside>
+  </main>
+
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
