@@ -3,6 +3,7 @@
 Build a rocket, pick a destination (Earth orbit, the Moon, or any planet), and launch. The simulator flies the whole mission with real physics. Whether you make it depends entirely on how you built the rocket.
 
 ## How to run it
+- **Online (any device, including an iPad):** https://johnsaady.github.io/RocketSim/ (hosted free on GitHub Pages from https://github.com/johnsaady/RocketSim). On an iPad, open it in Safari, tap Share, then Add to Home Screen to get an app icon.
 - **Easiest:** double-click `index.html`. It opens in any browser.
 - **Visual Studio:** File > Open > Folder, pick `RocketSim`, then right-click `index.html` > View in Browser.
 - **VS Code:** open the folder, install the "Live Server" extension, right-click `index.html` > Open with Live Server.
